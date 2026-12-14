@@ -1,0 +1,10 @@
+# Raw data and database (large; dataset is CC BY-NC-SA, credited in README)
+data/
+*.db
+
+# API key: never upload
+.env
+
+# Housekeeping
+.ipynb_checkpoints/
+.vscode/
