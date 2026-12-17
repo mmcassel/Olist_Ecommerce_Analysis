@@ -52,7 +52,58 @@ MODEL_SQL = {
 
     FROM sellers AS s
 """,
-
+"fact_order_items": """
+    SELECT
+        oi.order_id, 
+        oi.order_item_id, 
+        oi.product_id, 
+        oi.seller_id, 
+        o.customer_id, 
+        date(o.order_purchase_timestamp) AS purchase_date, 
+        oi.price,
+        oi.freight_value
+    FROM order_items AS oi
+    JOIN orders AS o
+    ON oi.order_id = o.order_id
+    WHERE o.order_status = 'delivered'
+                AND o.order_purchase_timestamp >= '2017-01-01'
+                AND o.order_purchase_timestamp < '2018-09-01'
+""",
+"fact_orders": """
+    WITH latest_review AS (
+            SELECT
+                order_id,
+                review_id,
+                review_score,
+                ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY review_creation_date DESC) AS rn
+            FROM reviews
+        )
+        SELECT
+            o.order_id,
+            o.customer_id,
+            date(o.order_purchase_timestamp) AS purchase_date,
+            CASE
+                WHEN o.order_delivered_customer_date IS NULL THEN NULL
+                WHEN date(o.order_delivered_customer_date) > date(o.order_estimated_delivery_date) THEN 1
+                ELSE 0
+            END AS is_late,
+            ROUND(julianday(o.order_delivered_customer_date) - julianday(o.order_purchase_timestamp), 1) AS delivery_days,
+            r.review_id,
+            r.review_score,
+            s.sentiment
+        FROM orders AS o
+        LEFT JOIN latest_review AS r
+            ON o.order_id = r.order_id AND r.rn = 1
+        LEFT JOIN review_sentiment AS s
+            ON r.review_id = s.review_id
+        WHERE o.order_status = 'delivered'
+            AND o.order_purchase_timestamp >= '2017-01-01'
+            AND o.order_purchase_timestamp < '2018-09-01'
+    """,
+"bridge_review_tags":"""
+    SELECT review_id, tag
+        FROM review_tags
+""",
 }
 conn = sqlite3.connect(DB_PATH)
 MODEL_DIR.mkdir(exist_ok=True)

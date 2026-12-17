@@ -99,9 +99,9 @@ Built by `build_model.py` and exported to `data/model/` as CSVs for Power BI.
 | `dim_customer` | Dimension | order's customer | `customer_id` | 99,441 |
 | `dim_product` | Dimension | product | `product_id` | 32,951 |
 | `dim_seller` | Dimension | seller | `seller_id` |3,095 |
-| `fact_order_items` | Fact *(planned)* | item sold (delivered orders, analysis window) | `order_id` + `order_item_id` | |
-| `fact_orders` | Fact *(planned)* | order (delivered orders, analysis window) | `order_id` | |
-| `review_tags` | Bridge (from the AI step) | review-and-tag pair | `review_id` + `tag` | 59,572 |
+| `fact_order_items` | Fact | item sold (delivered orders, analysis window) | `order_id` + `order_item_id` |109,880 |
+| `fact_orders` | Fact | order (delivered orders, analysis window) | `order_id` |96,211 |
+| `bridge_review_tags` | Bridge (from the AI step) | review-and-tag pair | `review_id` + `tag` | 59,572 |
 | Date table | Dimension (created in Power BI with DAX) | day | date | |
 
 ### Columns
@@ -112,9 +112,11 @@ Built by `build_model.py` and exported to `data/model/` as CSVs for Power BI.
 
 **dim_seller** : `seller_id`, `seller_state`, `seller_region`
 
-**fact_order_items** *(planned)*: `order_id`, `order_item_id`, `product_id`, `seller_id`, `customer_id`, `purchase_date`, `price`, `freight_value`
+**fact_order_items** : `order_id`, `order_item_id`, `product_id`, `seller_id`, `customer_id`, `purchase_date`, `price`, `freight_value`
 
-**fact_orders** *(planned)*: `order_id`, `customer_id`, `review_id`, `purchase_date`, delivery dates, `is_late`, `delivery_days`, `review_score`, `sentiment`
+**fact_orders** :  `order_id`, `customer_id`, `purchase_date`, `is_late` (1 = late, 0 = on time, blank = no delivery date), `delivery_days`, `review_id`, `review_score`, `sentiment`
+
+**bridge_review_tags**: `review_id`, `tag`
 
 ### Relationships in Power BI
 
@@ -124,7 +126,7 @@ Built by `build_model.py` and exported to `data/model/` as CSVs for Power BI.
 | dim_product | fact_order_items | `product_id` |
 | dim_seller | fact_order_items | `seller_id` |
 | Date table | fact_order_items, fact_orders | `purchase_date` |
-| fact_orders | review_tags | `review_id` |
+| fact_orders | bridge_review_tags | `review_id` |
 
 Row-level security filters `dim_customer[region]`, and the filter flows to both fact tables.
 
