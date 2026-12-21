@@ -4,9 +4,9 @@ An end-to-end analysis of approximately 100,000 orders from Olist, a Brazilian o
 
 **data quality checks → SQL business analysis → AI tagging of 40,668 Portuguese reviews → star-schema model → Power BI dashboard with row-level security**
 
-![Sales overview](images/page1_sales_overview.png)
+![Sales overview](Images/page1_sales_overview.png)
 
-![Delivery and customer experience](images/page2_delivery_experience.png)
+![Delivery and customer experience](Images/page2_delivery_experience.png)
 
 ---
 
@@ -125,7 +125,7 @@ erDiagram
 - **`is_late` stored as 1/0:** in DAX, `AVERAGE(fact_orders[is_late])` is the late rate.
 - **Reconciled:** the fact tables reproduce the SQL analysis totals exactly (R$13,181,027 revenue, 96,211 orders).
 
-![Model view](images/model_view.png)
+![Model view](Images/model_view.png)
 
 ---
 
@@ -135,7 +135,7 @@ erDiagram
 
 **Row-level security:** five regional manager roles (for example Northeast Mgr) filter `dim_customer[region]`. The filter flows through the star schema to both fact tables and the review-tag bridge, so one rule secures every visual. Tested with **View as**:
 
-![RLS view as Northeast manager](images/rls_northeast.png)
+![RLS view as Northeast manager](Images/rls_northeast.png)
 
 **Note on static text:** text boxes are not filtered by RLS. The Key Findings box here contains only non-sensitive national figures; in a production report, anything confidential should come from measures, not typed text.
 
