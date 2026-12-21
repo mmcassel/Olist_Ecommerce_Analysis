@@ -2,6 +2,9 @@
 data/
 *.db
 
+# Power BI file with embedded data (share the .pbit template instead)
+*.pbix
+
 # API key: never upload
 .env
 

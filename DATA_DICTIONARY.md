@@ -120,13 +120,13 @@ Built by `build_model.py` and exported to `data/model/` as CSVs for Power BI.
 
 ### Relationships in Power BI
 
-| From (one side) | To (many side) | On |
-|---|---|---|
-| dim_customer | fact_order_items, fact_orders | `customer_id` |
-| dim_product | fact_order_items | `product_id` |
-| dim_seller | fact_order_items | `seller_id` |
-| Date table | fact_order_items, fact_orders | `purchase_date` |
-| fact_orders | bridge_review_tags | `review_id` |
+| From | To | On | Type |
+|---|---|---|---|
+| dim_customer | fact_order_items, fact_orders | `customer_id` | One to many |
+| dim_product | fact_order_items | `product_id` | One to many |
+| dim_seller | fact_order_items | `seller_id` | One to many |
+| dim_date | fact_order_items, fact_orders | `Date` → `purchase_date` | One to many |
+| fact_orders | bridge_review_tags | `review_id` | Many to many (fact_orders filters bridge; 473 orders share a review) |
 
 Row-level security filters `dim_customer[region]`, and the filter flows to both fact tables.
 
